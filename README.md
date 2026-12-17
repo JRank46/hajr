@@ -134,3 +134,8 @@ Phasenumschaltung sowie Diagnose- und Bereitstellungshinweise stehen in
 Der Reiter `PV Statistik` im Dashboard `Energie_JR` (Verbrauch nach Quelle,
 Ersparnis durch PV und Speicher, Preise aus `Verbrauchspreise.csv`) ist in
 [`docs/pv-statistik.md`](docs/pv-statistik.md) beschrieben.
+
+Der Reiter `Abrechnung` (PIN-geschützte Strom- und Wasserabrechnung für
+Buchenstraße 1a mit JSON-Datensatz, InfluxDB-Ablage und HTML im Format DIN A4)
+ist in [`docs/abrechnung-strom-wasser.md`](docs/abrechnung-strom-wasser.md)
+beschrieben.

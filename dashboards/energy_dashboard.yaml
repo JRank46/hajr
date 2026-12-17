@@ -304,52 +304,8 @@ views:
     path: abrechnung
     icon: mdi:cash
     cards:
-      - type: entities
-        title: Abrechnungszeitraum
-        show_header_toggle: false
-        entities:
-          - entity: input_datetime.energy_billing_start
-            name: Beginn
-          - entity: input_datetime.energy_billing_end
-            name: Ende
-          - entity: input_number.energy_billing_heat_price
-            name: WärmeStrom (EUR/kWh)
-          - entity: input_number.energy_billing_house_price
-            name: Hausstrom (EUR/kWh)
-          - entity: input_number.energy_billing_feed_in_price
-            name: Einspeisung (EUR/kWh)
-          - entity: input_button.energy_billing_calculate
-            name: Berechnung durchführen
-      - type: entities
-        title: Energie-Differenzen
-        show_header_toggle: false
-        entities:
-          - entity: sensor.influx_billing_battery_discharged_energy
-            name: Batteriespeicher entladen
-          - entity: sensor.influx_billing_wallbox_energy
-            name: Wallbox geladen
-          - entity: sensor.influx_billing_heat_pump_energy
-            name: Waermepumpe
-          - entity: sensor.influx_billing_house_1a_energy
-            name: Haus 1A
-          - entity: sensor.influx_billing_house_1b_energy
-            name: Haus 1B
-          - entity: sensor.influx_billing_grid_import_energy
-            name: Netzbezug
-          - entity: sensor.influx_billing_grid_export_energy
-            name: Einspeisung
-      - type: entities
-        title: Kosten und Erloese
-        show_header_toggle: false
-        entities:
-          - entity: sensor.abrechnung_waermestrom_kosten
-            name: WärmeStrom Kosten
-          - entity: sensor.abrechnung_netzbezug_kosten
-            name: Hausstrom Netzbezug Kosten
-          - entity: sensor.abrechnung_einspeisung_erloes
-            name: Einspeisung Erloes
-          - entity: sensor.abrechnung_netzsaldo
-            name: Netzsaldo
+      - type: custom:abrechnung-card
+        title: Abrechnung Buchenstraße 1a
   - title: PV Statistik
     path: pv-statistik
     icon: mdi:chart-bar

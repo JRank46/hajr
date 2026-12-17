@@ -1,5 +1,13 @@
 # Energieabrechnung mit InfluxDB
 
+> Hinweis: Der Reiter `Abrechnung` im Dashboard `Energie_JR` zeigt inzwischen
+> die PIN-geschützte Strom- und Wasserabrechnung für Buchenstraße 1a
+> ([`abrechnung-strom-wasser.md`](abrechnung-strom-wasser.md)). Die unten
+> beschriebenen REST-Sensoren, Helper und Template-Sensoren für einen frei
+> wählbaren Zeitraum sind weiterhin vorhanden, werden aber vom Dashboard nicht
+> mehr angezeigt. Die Datenquellen-Tabelle und die 24h-Statistik gelten
+> unverändert.
+
 ## Zweck
 
 Der Reiter `Abrechnung` im Dashboard `Energie_JR` ermittelt Energiedifferenzen
