@@ -130,3 +130,7 @@ entity_id: !secret pv_power_sensor
 Die aktuelle Betriebslogik, die SOC-Schaetzung, Zwangsladung,
 Phasenumschaltung sowie Diagnose- und Bereitstellungshinweise stehen in
 [`docs/pv-ladeautomation.md`](docs/pv-ladeautomation.md).
+
+Der Reiter `PV Statistik` im Dashboard `Energie_JR` (Verbrauch nach Quelle,
+Ersparnis durch PV und Speicher, Preise aus `Verbrauchspreise.csv`) ist in
+[`docs/pv-statistik.md`](docs/pv-statistik.md) beschrieben.

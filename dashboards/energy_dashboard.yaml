@@ -57,30 +57,9 @@ views:
                 display_zero: true
       - type: vertical-stack
         cards:
-          - type: horizontal-stack
-            cards:
-              - type: button
-                icon: mdi:chevron-left
-                show_name: false
-                tap_action:
-                  action: call-service
-                  service: input_number.decrement
-                  service_data:
-                    entity_id: input_number.energy_dashboard_day_offset
-              - type: markdown
-                content: >
-                  {% set offset = states('input_number.energy_dashboard_day_offset') | int %}
-                  {% set date = now() + timedelta(days=offset) %}
-                  {% set weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'] %}
-                  ## {{ weekdays[date.weekday()] }}, {{ date.strftime('%d.%m.%Y') }}
-              - type: button
-                icon: mdi:chevron-right
-                show_name: false
-                tap_action:
-                  action: call-service
-                  service: input_number.increment
-                  service_data:
-                    entity_id: input_number.energy_dashboard_day_offset
+          - type: custom:pv-stats-nav-card
+            offset_entity: input_number.energy_dashboard_day_offset
+            day_label: true
           - type: conditional
             conditions:
               - condition: state
@@ -371,3 +350,106 @@ views:
             name: Einspeisung Erloes
           - entity: sensor.abrechnung_netzsaldo
             name: Netzsaldo
+  - title: PV Statistik
+    path: pv-statistik
+    icon: mdi:chart-bar
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: entities
+            show_header_toggle: false
+            entities:
+              - entity: input_select.pv_stats_period
+                name: Ansicht
+          - type: custom:pv-stats-nav-card
+            entity: binary_sensor.pv_stats
+            offset_entity: input_number.pv_stats_offset
+      - type: custom:pv-stats-summary-card
+        entity: binary_sensor.pv_stats
+        title: Energie im Zeitraum
+      - type: custom:pv-stats-chart-card
+        entity: binary_sensor.pv_stats
+        title: Verbrauch
+        unit: kWh
+        stacked: true
+        show_percent: true
+        categories:
+          - {label: Wallbox, base: consumers.wallbox}
+          - {label: Wärmepumpe, base: consumers.heatpump}
+          - {label: Haus 1a, base: consumers.house_1a}
+          - {label: Haus 1b, base: consumers.house_1b}
+        series:
+          - {name: aus PV, color: "#ff9800", value: pv}
+          - {name: aus Speicher, color: "#5c9d4d", value: bat}
+          - {name: aus Netz, color: "#488fc2", value: grid}
+      - type: custom:pv-stats-chart-card
+        entity: binary_sensor.pv_stats
+        title: PV Erzeugung und Speicher
+        unit: kWh
+        height: 220
+        categories:
+          - {label: PV Erzeugung, base: "", value: gen}
+          - {label: Speicher geladen, base: "", value: chg}
+          - {label: Speicher entladen, base: "", value: dis}
+        series:
+          - {name: kWh, color: "#ff9800"}
+        color_by_category: ["#ff9800", "#8bc34a", "#5c9d4d"]
+      - type: custom:pv-stats-chart-card
+        entity: binary_sensor.pv_stats
+        title: Verbrauch im Verlauf
+        unit: kWh
+        stacked: true
+        categories_from: buckets
+        series:
+          - {name: Wallbox, color: "#8b5cf6", value: use.wallbox}
+          - {name: Wärmepumpe, color: "#e53935", value: use.heatpump}
+          - {name: Haus 1a, color: "#26a69a", value: use.house_1a}
+          - {name: Haus 1b, color: "#78909c", value: use.house_1b}
+      - type: custom:pv-stats-chart-card
+        entity: binary_sensor.pv_stats
+        title: Ersparnis durch PV + Speicher im Verlauf (inkl. Einspeisevergütung)
+        unit: EUR
+        decimals: 2
+        stacked: true
+        categories_from: buckets
+        series:
+          - {name: E-Auto, color: "#8b5cf6", value: save.ev}
+          - {name: Wärmepumpe, color: "#e53935", value: save.heatpump}
+          - {name: Hausstrom, color: "#26a69a", value: save.house}
+          - {name: Einspeisevergütung, color: "#fdd835", value: save.feed}
+      - type: custom:pv-stats-chart-card
+        entity: binary_sensor.pv_stats
+        title: Gesamtersparnis durch PV + Speicher (gesamter Zeitraum)
+        unit: EUR
+        decimals: 2
+        orientation: horizontal
+        height: 255
+        categories:
+          - {label: E-Auto, base: overall.save, value: ev}
+          - {label: Wärmepumpe, base: overall.save, value: heatpump}
+          - {label: Hausstrom, base: overall.save, value: house}
+          - {label: Einspeisevergütung, base: overall.save, value: feed}
+          - {label: Gesamt, base: overall.save, value: sum}
+        series:
+          - {name: EUR}
+        color_by_category: ["#8b5cf6", "#e53935", "#26a69a", "#fdd835", "#455a64"]
+      - type: custom:pv-stats-chart-card
+        entity: binary_sensor.pv_stats
+        title: Gesamtersparnis durch den Speicher (gesamter Zeitraum)
+        unit: EUR
+        decimals: 2
+        orientation: horizontal
+        height: 215
+        categories:
+          - {label: E-Auto, base: overall.save_storage, value: ev}
+          - {label: Wärmepumpe, base: overall.save_storage, value: heatpump}
+          - {label: Hausstrom, base: overall.save_storage, value: house}
+          - {label: Gesamt, base: overall.save_storage, value: sum}
+        series:
+          - {name: EUR}
+        color_by_category: ["#8b5cf6", "#e53935", "#26a69a", "#455a64"]
+      - type: custom:pv-stats-progress-card
+        entity: binary_sensor.pv_stats
+        title: Amortisation der PV-Anlage (Ersparnis + Einspeisevergütung)
+        value: overall.save.sum
+        total: overall.invest

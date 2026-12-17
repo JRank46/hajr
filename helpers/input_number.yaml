@@ -204,3 +204,12 @@ energy_dashboard_day_offset:
   step: 1
   icon: mdi:calendar-range
   initial: 0
+
+pv_stats_offset:
+  name: PV Statistik Zeitraum-Offset
+  min: -3650
+  max: 0
+  step: 1
+  mode: box
+  icon: mdi:calendar-arrow-left
+  initial: 0

@@ -321,6 +321,42 @@
       state: >-
         {{ ((daily[9] - daily[8]) / daily[9] * 100) | round(1) if daily[9] > 0 else 0 }}
 
+# PV-Statistik: die Automation "PV Statistik aktualisieren" (automations/pv_statistik.yaml) startet
+# tools/pv_statistik.py und meldet das Ergebnis per Event pv_stats_updated. Die Daten stehen als
+# Attribute in binary_sensor.pv_stats (Domain binary_sensor, damit die InfluxDB-Anbindung, die nur
+# sensor-Entitaeten uebernimmt, die grossen Attribute nicht mitschreibt).
+- triggers:
+    - trigger: event
+      event_type: pv_stats_updated
+  variables:
+    stats: "{{ trigger.event.data.payload }}"
+  binary_sensor:
+    - name: "pv_stats"
+      unique_id: pv_stats
+      icon: mdi:chart-bar
+      availability: "{{ stats is mapping and stats.get('ok', false) }}"
+      state: "{{ stats is mapping and stats.get('ok', false) }}"
+      attributes:
+        period: "{{ stats.period }}"
+        offset: "{{ stats.offset }}"
+        label: "{{ stats.label }}"
+        start: "{{ stats.start }}"
+        end: "{{ stats.end }}"
+        pending: "{{ stats.pending }}"
+        price_missing: "{{ stats.price_missing }}"
+        updated: "{{ stats.updated }}"
+        gen: "{{ stats.gen }}"
+        chg: "{{ stats.chg }}"
+        dis: "{{ stats.dis }}"
+        exp: "{{ stats.exp }}"
+        imp: "{{ stats.imp }}"
+        grid_cost: "{{ stats.grid_cost }}"
+        consumers: "{{ stats.consumers }}"
+        save: "{{ stats.save }}"
+        save_storage: "{{ stats.save_storage }}"
+        buckets: "{{ stats.buckets }}"
+        overall: "{{ stats.overall }}"
+
 # Exponentieller Tiefpass: 5-s-Abtastung mit alpha=0,1 ergibt etwa 50 s Zeitkonstante.
 - trigger:
     - platform: time_pattern

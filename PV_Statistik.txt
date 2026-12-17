@@ -1,0 +1,39 @@
+PV Statistik
+Es soll einen eigenen Reiter im Energie_JR Dashboard für die PV Statistik geben.
+1. Es soll eine Tagessicht,Wochensicht, Monatssicht und Jahressicht geben.
+2. Es soll eine Auswahl geben ob man Wochensicht, Monatssicht oder Jahressicht sehen will.
+3. Man soll sich mit Pfeil Schaltflächen durch die Wochen/Monate/Jahre klicken können
+4. Die Datenbasis soll die Influx DB sein.
+5. Es sollen folgende Informationen dargestellt werden:
+- PV Erzeugung
+- Speicher Be/Entladung
+- Wallbox Verbrauch Gesamt
+- Wallbox Verbrauch aus Speicher
+- Wallbox Verbrauch aus Netz
+- Wallbox Verbrauch aus PV
+- Wärmepumpenverbrauch Gesamt
+- Wärmepumpenverbrauch aus Speicher
+- Wärmepumpenverbrauch aus Netz 
+- Wärmepumpenverbrauch aus PV
+- Hausstromverbrauch 1a/1b Verbrauch Gesamt
+- Hausstromverbrauch 1a/1b aus PV
+- Hausstromverbrauch 1a/1b aus Netz
+- Hausstromverbrauch 1a/1b aus Speicher
+
+Die Daten für die Ansichten sollen aus der Influx DB stammen.
+
+Die Darstellung soll in Säulendiagrammen erfolgen. Es soll je eine Säule pro Verbraucher geben, wobei Hausverbrauch 1a und 1b getrennt zu betrachten sind.
+Wenn Mehrere Verbraucher gleichzeitig Strom beziehen und nicht alles aus PV oder Speicher gedeckt werden kann, soll der Netzbezug gleichmäßig auf die Verbraucher aufgesteilt werden.
+Die Daten beziehen sich auf den Ausgewälten Zeitraum (Woche, Monat oder Jahr).
+Es soll ein weiteres Säulendiagramm geben, welches bei Wochensicht die einzelnen Tage als Säulen darstellt, bei Montatssicht die einzelnen Wochen und bei Jahressicht die einzelnen Monate. Jede Säule zeigt die verschiedenen Verbräuche aufeinander gestapelt.
+
+
+Es soll ein CSV File (C:\GitRepos\hajr\Strompreis.csv) geben in welchem die Strompreise für Wärmepumpenstrom und Hausstrom für die verschiedenen Zeiträume hinterlegt ist. Das CSV soll auf den HA gesynct werden.
+
+Es soll die Ersparnis durch PV + Speicher aufgeschlüsselt auf E-Auto(Wallbox Verbrauch), Wärmepumpe und Hausstrom und Einspeisevergütung. in einem Säulendiagramm dargestellt werden, entsprechend den Verbräuchen auch wieder bei Wochenansicht eine Säule Pro Tag, usw.
+Es soll die Over all Gesamtersparnis PV + Speicher als Balkendiagramm aufgeschlüsselt nach E-Auto(Wallbox Verbrauch), Wärmepumpe und Hausstrom, Einspeisevergütung. dargestellt werden.
+Es soll die Over all Gesamtersparnis die durch den Speicher erzielt wurde als Balkendiagramm aufgeschlüsselt nach E-Auto(Wallbox Verbrauch), Wärmepumpe und Hausstrom dargestellt werden.
+
+Es soll einen Amortisierungsvisualisierung der PV Anlage geben. Es wird ein Investitionsbetrag für die PV-Anlage von 25000€ angesetzt. Es soll wie in einem Progressbalken angezeigt werden vieviel sich von der Investition durch die Ersparnisse/Ertäge schon amortisiert wurde.
+
+
