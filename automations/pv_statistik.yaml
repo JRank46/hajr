@@ -1,0 +1,45 @@
+- id: pv_statistik_refresh
+  alias: PV Statistik aktualisieren
+  description: >-
+    Berechnet die PV-Statistik aus der InfluxDB (tools/pv_statistik.py) und meldet das
+    Ergebnis per Event an binary_sensor.pv_stats. Mode restart: bei schnellem Blättern
+    zählt immer der zuletzt gewählte Zeitraum.
+  triggers:
+    - trigger: state
+      entity_id:
+        - input_select.pv_stats_period
+        - input_number.pv_stats_offset
+    - trigger: time_pattern
+      minutes: "/5"
+    - trigger: homeassistant
+      event: start
+  actions:
+    - action: shell_command.pv_statistik
+      data:
+        period: >-
+          {{ {'Tag': 'day', 'Woche': 'week', 'Monat': 'month', 'Jahr': 'year'}.get(states('input_select.pv_stats_period'), 'week') }}
+        offset: "{{ states('input_number.pv_stats_offset') | int(0) }}"
+      response_variable: result
+      continue_on_error: true
+    - event: pv_stats_updated
+      event_data:
+        payload: >-
+          {{ (result.stdout | from_json(default={})) if result is defined and result.stdout is defined else {} }}
+  mode: restart
+
+- id: pv_statistik_reset_offset
+  alias: PV Statistik Offset zurücksetzen
+  description: Springt beim Wechsel zwischen Tag, Woche, Monat und Jahr zum aktuellen Zeitraum.
+  triggers:
+    - trigger: state
+      entity_id: input_select.pv_stats_period
+  conditions:
+    - condition: template
+      value_template: "{{ states('input_number.pv_stats_offset') | int(0) != 0 }}"
+  actions:
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.pv_stats_offset
+      data:
+        value: 0
+  mode: single

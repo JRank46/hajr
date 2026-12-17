@@ -12,6 +12,13 @@ template: !include sensors/pv_charge_estimates.yaml
 sensor: !include sensors/energy_dashboard_sensors.yaml
 rest: !include sensors/energy_billing_influx.yaml
 rest_command: !include sensors/energy_daily_rest_command.yaml
+shell_command: !include sensors/pv_statistik_shell_command.yaml
+
+# Die PV-Statistik haelt ihre Daten in grossen Attributen; sie gehoeren nicht in die Historie.
+recorder:
+  exclude:
+    entities:
+      - binary_sensor.pv_stats
 
 # Central entity ID configuration
 # entities: !include helpers/entity_ids.yaml

@@ -11,3 +11,13 @@ pv_surplus_current_rounding:
     - Abrunden
     - Aufrunden
   initial: Aufrunden
+
+pv_stats_period:
+  name: PV Statistik Ansicht
+  icon: mdi:calendar-range
+  options:
+    - Tag
+    - Woche
+    - Monat
+    - Jahr
+  initial: Woche
