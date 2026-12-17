@@ -30,7 +30,7 @@ from datetime import date, datetime, time as dtime, timedelta, timezone
 
 CONFIG_DIR = os.environ.get('PV_STATS_CONFIG_DIR', '/config')
 CACHE_FILE = os.environ.get('PV_STATS_CACHE', os.path.join(CONFIG_DIR, 'pv_statistik_cache.json'))
-PRICE_FILE = os.environ.get('PV_STATS_PRICES', os.path.join(CONFIG_DIR, 'Strompreis.csv'))
+PRICE_FILE = os.environ.get('PV_STATS_PRICES', os.path.join(CONFIG_DIR, 'Verbrauchspreise.csv'))
 INFLUX_URL = os.environ.get('PV_STATS_INFLUX_URL', 'http://192.168.2.18:8086/query')
 INFLUX_DB = 'HomeAssistant'
 
@@ -344,10 +344,11 @@ def load_prices():
             continue
         try:
             valid = datetime.strptime(row[1].strip(), '%d.%m.%Y').date()
-            cent = float(row[2].strip().replace(',', '.'))
+            value = float(row[2].strip().replace(',', '.'))
         except ValueError:
             continue
-        prices[kind].append((valid, cent / 100))
+        unit = row[3].strip().lower() if len(row) > 3 else 'cent'
+        prices[kind].append((valid, value / 100 if unit.startswith('cent') else value))
     for rows in prices.values():
         rows.sort()
     return prices
@@ -385,6 +386,16 @@ def day_savings(flat, day, prices):
     else:
         both['feed'] = flat['exp'] * feed_price
     return both, storage, missing
+
+
+def add_grid_cost(total, flat, day, prices):
+    """Netzbezug-Kosten: Waermestrom = Netzanteil der Waermepumpe, Hausstrom = restlicher Netzbezug."""
+    heat_kwh = flat['heatpump_grid']
+    house_kwh = max(flat['imp'] - heat_kwh, 0.0)
+    total['heat_kwh'] += heat_kwh
+    total['house_kwh'] += house_kwh
+    total['heat'] += heat_kwh * (price_for(prices, 'heat', day) or 0.0)
+    total['house'] += house_kwh * (price_for(prices, 'house', day) or 0.0)
 
 
 # --- Zeitraeume --------------------------------------------------------------
@@ -499,6 +510,7 @@ def build_result(period, offset, budget):
     period_flat = empty_flat()
     period_both = {g: 0.0 for g in SAVING_GROUPS}
     period_storage = {g: 0.0 for g in SAVING_GROUPS}
+    grid_cost = {'house_kwh': 0.0, 'heat_kwh': 0.0, 'house': 0.0, 'heat': 0.0}
     price_missing = False
     entries = []
 
@@ -510,12 +522,14 @@ def build_result(period, offset, budget):
             flat = hourly.get(start, {}).get(int(label), empty_flat())
             both, storage, missing = day_savings(flat, start, prices)
             price_missing = price_missing or missing
+            add_grid_cost(grid_cost, flat, start, prices)
         else:
             for day in days:
                 day_flat = flat_of(day)
                 add_flat(flat, day_flat)
                 day_both, day_storage, missing = day_savings(day_flat, day, prices)
                 price_missing = price_missing or (missing and any(day_flat[k] for k in FLAT_KEYS))
+                add_grid_cost(grid_cost, day_flat, day, prices)
                 for group in SAVING_GROUPS:
                     both[group] += day_both[group]
                     storage[group] += day_storage[group]
@@ -548,6 +562,7 @@ def build_result(period, offset, budget):
         'dis': r3(period_flat['dis']),
         'exp': r3(period_flat['exp']),
         'imp': r3(period_flat['imp']),
+        'grid_cost': {k: (r3(v) if k.endswith('_kwh') else round(v, 2)) for k, v in grid_cost.items()},
         'consumers': consumer_totals(period_flat),
         'save': savings_block(period_both),
         'save_storage': savings_block(period_storage),

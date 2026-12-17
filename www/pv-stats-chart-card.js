@@ -17,6 +17,7 @@
  *   series:
  *     - {name: PV, color: "#ff9800", value: pv}   -> Pfad relativ zur Kategorie ("" = Kategorie selbst)
  *   color_by_category: [..]             -> optional: Farbe je Kategorie (nur bei einer Reihe)
+ *   show_percent: true                  -> bei stacked: Anteil am Saeulentotal in den Segmenten
  */
 const PV_STATS_ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const pvStatsEscape = (text) => String(text).replace(/[&<>"]/g, (c) => PV_STATS_ESC[c]);
@@ -107,6 +108,8 @@ class PvStatsChartCard extends HTMLElement {
       svg { display: block; width: 100%; }
       text { fill: var(--secondary-text-color); font-size: 11px; }
       text.value { fill: var(--primary-text-color); font-size: 10px; }
+      text.pct { fill: #fff; font-size: 10px; font-weight: 600; stroke: rgba(0, 0, 0, 0.45); stroke-width: 2.5px;
+                 paint-order: stroke; pointer-events: none; }
       .grid { stroke: var(--divider-color, #ccc); stroke-width: 1; stroke-dasharray: 3 3; }
       .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; padding-top: 4px;
                 font-size: 12px; color: var(--primary-text-color); }
@@ -173,6 +176,10 @@ class PvStatsChartCard extends HTMLElement {
           w = barSize; h = len;
         }
         svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${colorOf(si, ci)}">${tooltip}</rect>`;
+        if (cfg.show_percent && cfg.stacked && totals[ci] > 0 && (horizontal ? w >= 34 : h >= 14)) {
+          const pct = `${Math.round((value / totals[ci]) * 100)} %`;
+          svg += `<text class="pct" x="${x + w / 2}" y="${y + h / 2 + 4}" text-anchor="middle">${pct}</text>`;
+        }
         if (cfg.stacked) offset += len;
       });
       const total = totals[ci];
@@ -393,6 +400,7 @@ class PvStatsSummaryCard extends HTMLElement {
     const consumers = attrs.consumers;
     const save = attrs.save;
     const storage = attrs.save_storage;
+    const gridCost = attrs.grid_cost || { house_kwh: 0, heat_kwh: 0, house: 0, heat: 0 };
     const title = this._config.title ? `<div class="title">${pvStatsEscape(this._config.title)}</div>` : '';
     const style = `
       <style>
@@ -422,6 +430,12 @@ class PvStatsSummaryCard extends HTMLElement {
       return `<tr><td class="left">${name}</td><td>${num(c.total, 0)}</td><td>${num(c.pv, 0)}</td>`
         + `<td>${num(c.bat, 0)}</td><td>${num(c.grid, 0)}</td></tr>`;
     }).join('');
+    const sum = { total: 0, pv: 0, bat: 0, grid: 0 };
+    names.forEach(([key]) => Object.keys(sum).forEach((k) => { sum[k] += Number(consumers[key][k]) || 0; }));
+    const autarky = sum.total > 0 ? ((sum.total - sum.grid) / sum.total) * 100 : 0;
+    const sumRow = `<tr><th class="left">Summe</th><th>${num(sum.total, 0)}</th><th>${num(sum.pv, 0)}</th>`
+      + `<th>${num(sum.bat, 0)}</th><th>${num(sum.grid, 0)}</th></tr>`
+      + `<tr><th class="left">Autarkiegrad</th><th colspan="4">${num(autarky, 0)} %</th></tr>`;
     const line = (label, value, cls = '') => `<div class="row ${cls}"><span>${label}</span><span>${value}</span></div>`;
     const eur = (v) => `${num(v, 0)} €`;
     const kwh = (v) => `${num(v, 1)} kWh`;
@@ -430,11 +444,16 @@ class PvStatsSummaryCard extends HTMLElement {
         <tr><td class="blank"></td><th colspan="4" style="text-align:center">Verbrauch in kWh</th></tr>
         <tr><th class="left">Verbraucher</th><th>Gesamt</th><th>PV</th><th>Speicher</th><th>Netz</th></tr>
         ${rows}
+        ${sumRow}
       </table>
       <div class="list">
         ${line('PV Erzeugung:', kwh(attrs.gen), 'bold')}
         ${line('Speicher geladen:', kwh(attrs.chg), 'bold')}
         ${line('Speicher entladen:', kwh(attrs.dis), 'bold')}
+        <div class="gap"></div>
+        ${line('Netzbezug:', eur(gridCost.house + gridCost.heat), 'bold')}
+        ${line('Hausstrom', eur(gridCost.house))}
+        ${line('Wärmestrom', eur(gridCost.heat))}
         <div class="gap"></div>
         ${line('Ersparnis + Einspeisevergütung', eur(save.sum), 'bold')}
         ${line('E-Auto', eur(save.ev))}
@@ -444,7 +463,7 @@ class PvStatsSummaryCard extends HTMLElement {
         <div class="gap"></div>
         ${line('Ersparnisbeitrag Speicher:', eur(storage.sum), 'bold')}
       </div>
-      ${attrs.price_missing ? '<div class="warn">⚠️ Für Teile des Zeitraums fehlt ein Strompreis in der Strompreis.csv.</div>' : ''}
+      ${attrs.price_missing ? '<div class="warn">⚠️ Für Teile des Zeitraums fehlt ein Preis in der Verbrauchspreise.csv.</div>' : ''}
     </ha-card>`;
   }
 }

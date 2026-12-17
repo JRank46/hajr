@@ -5,5 +5,5 @@
   type: module
 - url: /local/config-template-card.js?v=1.3.6
   type: module
-- url: /local/pv-stats-chart-card.js?v=4
+- url: /local/pv-stats-chart-card.js?v=8
   type: module

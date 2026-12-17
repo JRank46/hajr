@@ -369,9 +369,10 @@ views:
         title: Energie im Zeitraum
       - type: custom:pv-stats-chart-card
         entity: binary_sensor.pv_stats
-        title: Verbrauch je Verbraucher nach Quelle
+        title: Verbrauch
         unit: kWh
         stacked: true
+        show_percent: true
         categories:
           - {label: Wallbox, base: consumers.wallbox}
           - {label: Wärmepumpe, base: consumers.heatpump}
@@ -422,29 +423,31 @@ views:
         unit: EUR
         decimals: 2
         orientation: horizontal
-        height: 215
+        height: 255
         categories:
           - {label: E-Auto, base: overall.save, value: ev}
           - {label: Wärmepumpe, base: overall.save, value: heatpump}
           - {label: Hausstrom, base: overall.save, value: house}
           - {label: Einspeisevergütung, base: overall.save, value: feed}
+          - {label: Gesamt, base: overall.save, value: sum}
         series:
           - {name: EUR}
-        color_by_category: ["#8b5cf6", "#e53935", "#26a69a", "#fdd835"]
+        color_by_category: ["#8b5cf6", "#e53935", "#26a69a", "#fdd835", "#455a64"]
       - type: custom:pv-stats-chart-card
         entity: binary_sensor.pv_stats
         title: Gesamtersparnis durch den Speicher (gesamter Zeitraum)
         unit: EUR
         decimals: 2
         orientation: horizontal
-        height: 170
+        height: 215
         categories:
           - {label: E-Auto, base: overall.save_storage, value: ev}
           - {label: Wärmepumpe, base: overall.save_storage, value: heatpump}
           - {label: Hausstrom, base: overall.save_storage, value: house}
+          - {label: Gesamt, base: overall.save_storage, value: sum}
         series:
           - {name: EUR}
-        color_by_category: ["#8b5cf6", "#e53935", "#26a69a"]
+        color_by_category: ["#8b5cf6", "#e53935", "#26a69a", "#455a64"]
       - type: custom:pv-stats-progress-card
         entity: binary_sensor.pv_stats
         title: Amortisation der PV-Anlage (Ersparnis + Einspeisevergütung)

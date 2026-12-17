@@ -48,7 +48,7 @@ FILES = [
     'sensors/pv_statistik_shell_command.yaml',
     'tools/pv_statistik.py',
     'www/pv-stats-chart-card.js',
-    'Strompreis.csv',
+    'Verbrauchspreise.csv',
     'scripts/pv_daily_charge_handler.yaml',
     'scripts/pv_adhoc_charge_handler.yaml',
     'scripts/pv_force_charge_notification_test.yaml',

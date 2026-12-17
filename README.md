@@ -132,5 +132,5 @@ Phasenumschaltung sowie Diagnose- und Bereitstellungshinweise stehen in
 [`docs/pv-ladeautomation.md`](docs/pv-ladeautomation.md).
 
 Der Reiter `PV Statistik` im Dashboard `Energie_JR` (Verbrauch nach Quelle,
-Ersparnis durch PV und Speicher, Strompreise aus `Strompreis.csv`) ist in
+Ersparnis durch PV und Speicher, Preise aus `Verbrauchspreise.csv`) ist in
 [`docs/pv-statistik.md`](docs/pv-statistik.md) beschrieben.

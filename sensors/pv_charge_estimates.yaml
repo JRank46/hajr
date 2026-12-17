@@ -350,6 +350,7 @@
         dis: "{{ stats.dis }}"
         exp: "{{ stats.exp }}"
         imp: "{{ stats.imp }}"
+        grid_cost: "{{ stats.grid_cost }}"
         consumers: "{{ stats.consumers }}"
         save: "{{ stats.save }}"
         save_storage: "{{ stats.save_storage }}"

@@ -14,12 +14,13 @@ vorhanden.
 - Die Pfeile blaettern ueber `input_number.pv_stats_offset` (0 = aktueller
   Zeitraum, -1 = vorheriger usw.). Beim Wechsel der Ansicht springt der Offset
   auf 0 zurueck.
-- Diagramme: Verbrauch je Verbraucher nach Quelle, PV Erzeugung und Speicher,
+- Diagramme: Verbrauch (Saeulen je Verbraucher nach PV, Speicher, Netz mit
+  Prozentanteilen in den Segmenten), PV Erzeugung und Speicher,
   Verbrauch im Verlauf (Woche: Tage zweizeilig als Wochentag/Datum, Monat:
   Kalenderwochen, Jahr: Monate, Tag: Stunden), Ersparnis im Verlauf (E-Auto,
   Waermepumpe, Hausstrom, Einspeiseverguetung), die Gesamtersparnis durch PV +
   Speicher + Einspeiseverguetung und durch den Speicher allein ueber den
-  gesamten Datenbestand sowie ein Fortschrittsbalken zur Amortisation der
+  gesamten Datenbestand (jeweils mit zusaetzlichem Balken "Gesamt") sowie ein Fortschrittsbalken zur Amortisation der
   PV-Anlage (Investition `INVESTMENT_EUR` = 23.350 EUR in
   `tools/pv_statistik.py`).
 - Die Navigation (Pfeile und einzeilige, automatisch verkleinerte
@@ -85,18 +86,22 @@ bleiben Tage offen, zeigt der Reiter einen Hinweis und der naechste Lauf macht
 weiter). Wird die Zuordnung geaendert, `CACHE_VERSION` in
 `tools/pv_statistik.py` erhoehen oder die Cache-Datei loeschen.
 
-## Strompreise
+## Preise
 
-`Strompreis.csv` (wird mit `syncPvCharge.py` nach `/config` kopiert):
+`Verbrauchspreise.csv` (wird mit `syncPvCharge.py` nach `/config` kopiert;
+ersetzt die frueheren `Strompreis.csv`):
 
 ```
-Stromart, gültig ab, Cent pro kWh
-Hausstrom, 1.1.2026, 30.58
-Wärmestrom, 1.1.2026, 22.27
-Einspeisung, 1.1.2026, 0
-Einspeisung, 16.10.2026,7.11
+Art, gültig ab, Preis, Einheit
+Hausstrom, 1.1.2026, 30.58, Cent/kWh
+Wärmestrom, 1.1.2026, 22.27, Cent/kWh
+Einspeisung, 1.1.2026, 0, Cent/kWh
+Einspeisung, 16.10.2026,7.11, Cent/kWh
+Wasser, 1.1.2026, 2.5, Euro/qm
 ```
 
+- Einheit `Cent...` wird durch 100 geteilt, `Euro...` unveraendert uebernommen.
+  Zeilen anderer Arten (z.B. `Wasser`) ignoriert die PV-Statistik.
 - Je Tag gilt der neueste Eintrag mit `gültig ab` <= Tag. Preisaenderungen
   werden als zusaetzliche Zeilen mit neuem Datum eingetragen.
 - Wallbox, Haus 1a und Haus 1b werden mit `Hausstrom`, die Waermepumpe mit
@@ -105,6 +110,10 @@ Einspeisung, 16.10.2026,7.11
   Einspeiseverguetung = eingespeiste Energie x Preis `Einspeisung`. Die
   Ersparnis durch den Speicher allein beruecksichtigt nur die Energie aus dem
   Speicher (ohne Einspeiseverguetung).
+- Netzbezug-Kosten (Block "Netzbezug" in "Energie im Zeitraum"): Waermestrom =
+  Netzanteil der Waermepumpe x Preis `Wärmestrom`; Hausstrom = (gesamter
+  Netzbezug laut Smart Meter - Netzanteil der Waermepumpe) x Preis `Hausstrom`,
+  je Tag mit dem an diesem Tag gueltigen Preis.
 - Die Amortisation setzt die Summe aus Ersparnis und Einspeiseverguetung seit
   Datenbeginn ins Verhaeltnis zur Investition.
 - Fehlt fuer einen Tag mit Daten ein Preis, wird die Ersparnis dort mit 0
@@ -137,6 +146,6 @@ Verzeichnis, schreibt den Cache nach `PV_STATS_CACHE`):
 ```powershell
 $env:PV_STATS_CONFIG_DIR = '\\192.168.2.18\config'
 $env:PV_STATS_CACHE = "$env:TEMP\pv_stats_cache.json"
-$env:PV_STATS_PRICES = 'C:\GitRepos\hajr\Strompreis.csv'
+$env:PV_STATS_PRICES = 'C:\GitRepos\hajr\Verbrauchspreise.csv'
 python tools\pv_statistik.py week 0
 ```
