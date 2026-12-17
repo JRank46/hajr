@@ -257,11 +257,10 @@ class AbrechnungCard extends HTMLElement {
     if (!r) return '';
     const row = (label, value, strong) => `<tr class="${strong ? 'strong' : ''}"><td>${label}</td><td class="n">${value}</td></tr>`;
     const meter = (key) => {
-      const shift = (r.anzeige_offset && r.anzeige_offset[key]) || 0;
-      const label = this._info.labels[key] || (key === 'hausstrom_1a' ? 'Hausstrom 1a' : 'Wärmestrom (Wärmepumpe)');
+      const label = this._info.labels[key] || (key === 'hausstrom_1a' ? 'Hausstrom 1a' : 'Wärmestrom (digitaler Zähler)');
       return `
       <tr><td>${abrEscape(label)}</td>
-          <td class="n">${abrNum(r.vorher[key] + shift, 3)}</td><td class="n">${abrNum(r.zaehler[key] + shift, 3)}</td>
+          <td class="n">${abrNum(r.vorher[key], 3)}</td><td class="n">${abrNum(r.zaehler[key], 3)}</td>
           <td class="n">${abrNum(r.delta[key], 3)}</td></tr>`;
     };
     return `

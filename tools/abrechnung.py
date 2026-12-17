@@ -55,11 +55,12 @@ ADDRESS = 'Buchenstraße 1a'
 SCHEMA_VERSION = 1
 WATER_FEE_SHARE_1A = 0.5
 
-# Wärmestrom: Bis zum Einbau des digitalen Zählers gab es nur den analogen Zähler. Der Stand des analogen Zählers
-# bei Start des digitalen Zählers (digitaler Zähler = 0 kWh in der InfluxDB) war 24391 kWh. Alle Stände werden als
-# digitaler Zählerstand gespeichert; der analoge Stand ergibt sich als digital + ANALOG_OFFSET. Der analoge Stand
-# der letzten Abrechnung (21795 kWh am 25.10.2025) liegt damit bei 21795 - 24391 = -2596 kWh digital.
-ANALOG_OFFSET = {'hausstrom_1a': 0.0, 'waermepumpe': 24391.0}
+# Wärmestrom: Bis zum Einbau des digitalen Zählers gab es nur den analogen Zähler. Dessen Stand bei Start des
+# digitalen Zählers (digitaler Zähler = 0 kWh in der InfluxDB) war 24391 kWh. Es wird ausschließlich der digitale
+# Zählerstand gespeichert und angezeigt: Der analoge Stand der letzten Abrechnung (21795 kWh am 25.10.2025) liegt
+# damit bei 21795 - 24391 = -2596 kWh digital.
+ANALOG_STAND_LETZTE_ABRECHNUNG = 21795.0
+DIGITAL_START_ANALOG_STAND = 24391.0
 
 # Referenzdatensatz (letzte Abrechnung vor Einfuehrung dieses Reiters). Er wird beim ersten Aufruf in die JSON-Datei
 # geschrieben, dient der ersten Abrechnung als Vorwert und laesst sich nicht loeschen.
@@ -80,9 +81,8 @@ REFERENCE = {
         'z8': 964.85,
         'z9': 1401.8,
         'hausstrom_1a': 0.0,
-        'waermepumpe': round(21795 - ANALOG_OFFSET['waermepumpe'], 6),
+        'waermepumpe': ANALOG_STAND_LETZTE_ABRECHNUNG - DIGITAL_START_ANALOG_STAND,
     },
-    'anzeige_offset': ANALOG_OFFSET,
     'waermestrom_anteil_prozent': 40.0,
     'grundgebuehr_eur': 51.0,
     'bemerkung': 'Referenzstand der letzten Abrechnung vom 25.10.2025. Wärmestrom: analoger Zähler 21795 kWh, '
@@ -102,7 +102,7 @@ METER_LABELS = {
     'z8': 'Zähler 8 – 1b Rücklauf warm',
     'z9': 'Zähler 9 – 1b Vorlauf warm',
     'hausstrom_1a': 'Hausstrom 1a',
-    'waermepumpe': 'Wärmestrom (Wärmepumpe)',
+    'waermepumpe': 'Wärmestrom (digitaler Zähler)',
 }
 STROM_SOURCES = {'hausstrom_1a': pv.SOURCES['house_1a'], 'waermepumpe': pv.SOURCES['heatpump']}
 ID_PATTERN = re.compile(r'^\d{4}-\d{2}-\d{2}-[0-9a-f]{6}$')
@@ -401,7 +401,6 @@ def compute(data, records, prices, today):
         'zaehler': {key: round(current[key], 6) for key in current},
         'vorher': {key: round(before[key], 6) for key in before},
         'delta': {key: round(delta[key], 6) for key in delta},
-        'anzeige_offset': ANALOG_OFFSET,
         'waermestrom_anteil_prozent': share,
         'grundgebuehr_eur': base_fee,
         'preise': {
@@ -465,12 +464,9 @@ def render_html(record):
     water, strom, prices = record['wasser'], record['strom'], record['preise']
     share = record['waermestrom_anteil_prozent']
 
-    offsets = record.get('anzeige_offset') or {}
-
     def meter_row(key):
-        shift = offsets.get(key, 0.0)
-        return (f'<tr><td>{e(METER_LABELS[key])}</td><td class="n">{de(record["vorher"][key] + shift, 3)}</td>'
-                f'<td class="n">{de(record["zaehler"][key] + shift, 3)}</td><td class="n">{de(record["delta"][key], 3)}</td></tr>')
+        return (f'<tr><td>{e(METER_LABELS[key])}</td><td class="n">{de(record["vorher"][key], 3)}</td>'
+                f'<td class="n">{de(record["zaehler"][key], 3)}</td><td class="n">{de(record["delta"][key], 3)}</td></tr>')
 
     water_rows = ''.join(meter_row(key) for key in WATER_METERS)
     strom_rows = ''.join(meter_row(key) for key in STROM_METERS)

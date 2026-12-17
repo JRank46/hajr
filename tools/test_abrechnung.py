@@ -107,11 +107,13 @@ class AbrechnungTest(unittest.TestCase):
             prices = ORIGINAL_LOAD_PRICES()
         self.assertEqual(prices['water'], [(date(2025, 1, 1), 3.13)])
         self.assertEqual(prices['sewage'], [(date(2025, 1, 1), 2.35)])
-    def test_html_shows_analog_counter(self):
+    def test_html_shows_digital_counter_only(self):
         record = ab.compute(form(), ab.load_records(), PRICES, TODAY)
         page = ab.render_html(record)
-        self.assertIn('21.795,000', page)
-        self.assertIn('29.391,000', page)
+        self.assertIn('-2.596,000', page)
+        self.assertIn('5.000,000', page)
+        self.assertNotIn('21.795', page)
+        self.assertNotIn('anzeige_offset', record)
 
     def test_save_state_delete(self):
         result = ab.run(form(), TODAY)

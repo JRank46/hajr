@@ -77,14 +77,11 @@ Der Wärmestrom besteht aus dem analogen Zähler (bis zum Einbau des digitalen
 Zählers) und dem digitalen Zähler in der InfluxDB. Beim Start des digitalen
 Zählers (InfluxDB-Wert 0 kWh) stand der analoge Zähler auf 24391 kWh. Zwischen
 der letzten Abrechnung (analog 21795 kWh) und dem Start des digitalen Zählers
-wurden also 24391 − 21795 = 2596 kWh verbraucht. Alle
-Stände werden daher als digitaler Wert gespeichert; der analoge Stand ist
-`digital + 24391`. Der analoge Stand vom 25.10.2025 ist damit −2596 kWh
-digital, und das Delta zum aktuellen digitalen Zähler stimmt:
+wurden also 24391 − 21795 = 2596 kWh verbraucht. Gespeichert und angezeigt
+(Reiter, HTML, JSON, InfluxDB) wird ausschließlich der digitale Zählerstand:
+am 25.10.2025 −2596 kWh, danach der Wert aus der InfluxDB (z. B. rund 1664 kWh
+am 17.12.2026). Das Delta stimmt damit:
 `Delta = aktueller digitaler Stand + 2596 kWh` (bei 1664 kWh also 4260 kWh).
-HTML-Abrechnungen und im Reiter erscheint der Wärmestromzähler als
-Analogäquivalent (`digital + 24391`, Feld `anzeige_offset`); die Deltas bleiben
-unverändert.
 
 Annahme: Beide digitalen Zähler (Haus 1a und Wärmestrom) starteten in der
 InfluxDB bei 0 kWh. Der erste InfluxDB-Wert lässt sich prüfen mit:
@@ -93,10 +90,9 @@ InfluxDB bei 0 kWh. Der erste InfluxDB-Wert lässt sich prüfen mit:
 SELECT FIRST("value") FROM "kWh" WHERE "entity_id" = 'warmepumpe_shelly3em63g3_48f6eeaa67bc_energie'
 ```
 
-Weicht er von 0 ab, `ANALOG_OFFSET` und `REFERENCE` in `tools/abrechnung.py`
-anpassen (analog = digital + Offset) und die Datei `/config/abrechnung_1a.json`
-vor der ersten Abrechnung löschen, damit der Referenzdatensatz neu angelegt
-wird.
+Weicht er von 0 ab, `DIGITAL_START_ANALOG_STAND` und `REFERENCE` in
+`tools/abrechnung.py` anpassen. Ein veralteter Referenzdatensatz in
+`/config/abrechnung_1a.json` wird beim nächsten Aufruf automatisch ersetzt.
 
 Preise stammen aus `Verbrauchspreise.csv` (Arten `Hausstrom`, `Wärmestrom`,
 `Wasser`, `Schmutzwasser`); es gilt der neueste Eintrag mit `gültig ab` ≤
