@@ -1,6 +1,7 @@
 Art, gültig ab, Preis, Einheit
-Hausstrom, 1.1.2026, 30.58, Cent/kWh
-Wärmestrom, 1.1.2026, 22.27, Cent/kWh
-Einspeisung, 1.1.2026, 0, Cent/kWh
+Hausstrom, 1.1.2025, 30.58, Cent/kWh
+Wärmestrom, 1.1.2025, 22.27, Cent/kWh
+Einspeisung, 1.1.2025, 0, Cent/kWh
 Einspeisung, 16.10.2026,7.11, Cent/kWh
-Wasser, 1.1.2026, 2.5, Euro/qm
+Wasser, 1.1.2025, 3.13, Euro/qm
+Schmutzwasser, 1.1.2025, 2.35, Euro/qm

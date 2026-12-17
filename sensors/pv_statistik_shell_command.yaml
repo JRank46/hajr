@@ -1,3 +1,5 @@
 # Berechnet die PV-Statistik aus der InfluxDB. Das Skript liest die Zugangsdaten aus der secrets.yaml,
 # haelt einen Tages-Cache in /config/pv_statistik_cache.json und gibt das Ergebnis als JSON aus.
 pv_statistik: "python3 /config/tools/pv_statistik.py {{ period }} {{ offset }}"
+# Abrechnung Buchenstrasse 1a: payload = URL-sicheres Base64-JSON der Karte custom:abrechnung-card (PIN-geprueft im Skript).
+abrechnung: "python3 /config/tools/abrechnung.py {{ payload }}"

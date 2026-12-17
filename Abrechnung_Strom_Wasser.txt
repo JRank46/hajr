@@ -1,0 +1,60 @@
+Abrechnung Strom und Wasser mit Buchenstraße 1a.
+
+Es soll der Reiter Abrechnung komplett neu gemacht werden.
+
+Es soll eine Strom und Wasserabrechnung für Buchenstraße 1a erstellt werden. Dazu soll der User Eingeben für welches Datum abgerechnet werden soll. Weiter müssen verschiedene Zählerstände eingetragen werden. 
+
+Der Abrechnungs Reiter soll PIN geschützt sein. Die PIN lautet 7976
+
+Folgende Eingaben müssen gemacht werden: 
+- Abrechnungsdatum
+- Wasser Zähler
+- Zähler 4	1a Vorlauf warm
+- Zähler 5	1a Kaltwasser
+- Zähler 6	1a Rücklauf warm
+- Zähler 7	1b Kaltwasser
+- Zähler 8	1b Rücklauf warm
+- Zähler 9	1b Vorlauf warm
+- Wärmestromanteil 1a
+- Grundgebühr Wasserzähler
+
+Es wird für 1a und 1b separat der Wasserverbrauch wie folgt ermittelt: Verbrauch_1x = Kaltwasser + Warmwasser_Vorlauf - Warmwasser_Rücklauf + Kaltwasser nicht aufbereitet (nur 1b)
+
+Verbrauch_1a und Verbrauch_1b wird ins Verhältnis gesetzt und aus dem Verhältnis und dem Wasser-Zählerwert und des Wasserpreises werden die Wasserkosten für 1a berechnet dazu wird noch 50% der Grundgebühr gerechnet. Die Schmutzwasserkosten werden vom Haushalt 1a bezahlt und sollen gegengerechnet werden, diese berechnen sich aus dem Wasserverbrauch 1b und dem Schmutzwasser Preis.
+
+Alle Zählerstände sind absolut und es müssen die Deltas zu den letzen Abrechnungen berechnet werden.
+
+Es soll aus dem Stromzählerstand Hausstrom 1a sowie dem Wärmepumpenzähler und dem Wärmestromanteil 1a die Stromkosten für Hausstrom 1a und Wärmestrom 1a berechnet werden.
+Am Schluss soll eine Summe aus Hausstrom 1a, Wäremstrom 1a und Wasserverbrauch 1a gebildet werden.
+
+Es soll ein JSON File auf dem HA geben in welchem für jede Abrechnung ein vollständiger Datensatz eingetragen werden soll. Nach möglichkeit soll jeder Datensatz auch in der InfluxDB abgelegt werden.
+
+Es soll für jede Abrechnung ein html File im DIN A4 Format abgelegt werden welche für die Abrechnung den Bewohnern von 1a vorgelegt werden kann.
+
+Die Abrechnungs html Files sollen verlinkt sein. Für Debbunging Zwecke soll es möglich sein abrechnungen wieder zu löschen.
+
+Letzte Abrechnung 25.10.2025
+
+Zähler 3    1b Kaltwasser nicht aufbereitet : 96,6
+
+Zähler 4	1a Vorlauf warm : 812,68
+ 
+Zähler 5	1a Kaltwasser: 514,4
+
+Zähler 6	1a Rücklauf warm 527,6
+
+Zähler 7	1b Kaltwasser 341,65
+
+Zähler 8	1b Rücklauf warm 964,85
+
+Zähler 9	1b Vorlauf warm 1401,8
+
+Grundgebühr Wasserzähler: 51€
+
+Wasserzähler 261
+
+Wärmestromzählerstand analoge Zähler von 25.10.2025 21795 kWh
+Wärmestromzählerstand zum Zeitpunkt digitaler Zähler in InfluxDB 24391 kWh. Der Wäremestrom Anteil von 1a ist 40%.
+
+Der Hausstrom wird erst seit dem Einbau des digitalen Zählers abgerechnet.
+
